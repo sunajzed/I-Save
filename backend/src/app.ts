@@ -1,4 +1,5 @@
 import express, { Request, Response, NextFunction } from 'express';
+import path from 'path';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -54,6 +55,15 @@ export function createApp() {
       provider: env.mediaProvider,
       configured: envStatus.valid,
       timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Serve built frontend in single-service production mode
+  const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+  app.use(express.static(frontendDist));
+  app.get(/^(?!\/api).*/, (_req: Request, res: Response, next: NextFunction) => {
+    res.sendFile(path.join(frontendDist, 'index.html'), (err) => {
+      if (err) next();
     });
   });
 
