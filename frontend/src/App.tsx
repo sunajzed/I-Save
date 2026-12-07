@@ -4,7 +4,6 @@ import { Header } from './components/Header';
 import { DownloaderCard } from './components/DownloaderCard';
 import { ResultsView } from './components/ResultsView';
 import { HistorySection } from './components/HistorySection';
-import { InfoSections } from './components/InfoSections';
 import { fetchInstagramMedia } from './services/api';
 import type {
   DownloadHistoryItem,
@@ -187,8 +186,6 @@ export function App() {
           onClearHistory={handleClearHistory}
           onSelectUrl={handleSelectHistoryUrl}
         />
-
-        <InfoSections />
       </main>
 
       <footer className="border-t border-neutral-200/80 dark:border-neutral-800 py-6 px-4 text-center text-xs text-neutral-500 dark:text-neutral-400">

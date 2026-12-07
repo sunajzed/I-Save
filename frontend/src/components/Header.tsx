@@ -23,34 +23,6 @@ export function Header({ darkMode, onToggleDarkMode, onGoHome }: HeaderProps) {
           </span>
         </button>
 
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-          <a
-            href="#home"
-            onClick={onGoHome}
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors"
-          >
-            Home
-          </a>
-          <a
-            href="#how-it-works"
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors"
-          >
-            How It Works
-          </a>
-          <a
-            href="#faq"
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors"
-          >
-            FAQ
-          </a>
-          <a
-            href="#privacy"
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors"
-          >
-            Privacy Policy
-          </a>
-        </nav>
-
         <button
           onClick={onToggleDarkMode}
           className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
