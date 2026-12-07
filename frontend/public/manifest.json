@@ -1,0 +1,18 @@
+{
+  "name": "INSTAFLUX — Save What You Love.",
+  "short_name": "INSTAFLUX",
+  "description": "Download Instagram Reels, Posts, Carousels, Stories, and Profile Pictures.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a0a0a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
