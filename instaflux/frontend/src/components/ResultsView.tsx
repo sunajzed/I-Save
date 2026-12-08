@@ -8,7 +8,7 @@ import {
   User,
 } from 'lucide-react';
 import type { InstagramFetchResponse, MediaItem } from '../types/instagram';
-import { getDownloadUrl } from '../services/api';
+import { getDownloadUrl, getPreviewUrl } from '../services/api';
 
 interface ResultsViewProps {
   result: InstagramFetchResponse;
@@ -158,7 +158,7 @@ export function ResultsView({ result, onBack, onDownloadTriggered }: ResultsView
                 <div className="relative bg-neutral-100 dark:bg-neutral-950 aspect-[4/5] max-h-[65vh] flex items-center justify-center overflow-hidden">
                   {item.type === 'video' ? (
                     <video
-                      src={item.url}
+                      src={item.downloadToken ? getPreviewUrl(item.downloadToken) : item.url}
                       poster={item.thumbnail}
                       controls
                       playsInline
@@ -167,7 +167,7 @@ export function ResultsView({ result, onBack, onDownloadTriggered }: ResultsView
                     />
                   ) : (
                     <img
-                      src={item.url}
+                      src={item.downloadToken ? getPreviewUrl(item.downloadToken) : item.url}
                       alt={`Instagram media ${idx + 1}`}
                       className="w-full h-full object-contain"
                     />

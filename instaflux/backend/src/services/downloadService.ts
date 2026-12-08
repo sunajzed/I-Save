@@ -85,7 +85,11 @@ export function registerDownloads(result: InstagramFetchResponse): InstagramFetc
   };
 }
 
-export async function streamDownloadByToken(token: string, res: Response): Promise<void> {
+export async function streamDownloadByToken(
+  token: string,
+  res: Response,
+  inline = false
+): Promise<void> {
   const entry = downloadRegistry.get(token);
   if (!entry) {
     throw new AppError(
@@ -115,7 +119,9 @@ export async function streamDownloadByToken(token: string, res: Response): Promi
         timeout: 20000,
       });
 
-      res.setHeader('Content-Disposition', `attachment; filename="${entry.filename}"`);
+      if (!inline) {
+        res.setHeader('Content-Disposition', `attachment; filename="${entry.filename}"`);
+      }
       res.setHeader('Content-Type', String(upstream.headers['content-type'] || entry.mimeType));
       if (upstream.headers['content-length']) {
         res.setHeader('Content-Length', String(upstream.headers['content-length']));

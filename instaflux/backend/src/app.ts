@@ -11,7 +11,12 @@ import { AppError } from './types/instagram';
 export function createApp() {
   const app = express();
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: false,
+    })
+  );
   app.use(
     cors({
       origin: env.frontendUrl,
@@ -41,7 +46,8 @@ export function createApp() {
       if (!id) {
         throw new AppError('Download ID is required.', 400, 'INVALID_URL');
       }
-      await streamDownloadByToken(id, res);
+      const inline = req.query.inline === '1';
+      await streamDownloadByToken(id, res, inline);
     } catch (err) {
       next(err);
     }

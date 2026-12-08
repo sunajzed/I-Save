@@ -25,6 +25,10 @@ export function getDownloadUrl(token: string): string {
   return `${API_BASE}/api/download/${encodeURIComponent(token)}`;
 }
 
+export function getPreviewUrl(token: string): string {
+  return `${API_BASE}/api/download/${encodeURIComponent(token)}?inline=1`;
+}
+
 export function detectInstagramUrlType(url: string): InstagramContentType | null {
   const trimmed = url.trim().toLowerCase();
   if (!trimmed.includes('instagram.com') && !trimmed.includes('instagr.am')) {
