@@ -128,14 +128,24 @@ export function App() {
         </div>
       )}
 
-      <main className="flex-1 px-4 sm:px-6 pt-12 sm:pt-16 pb-8">
+      <main className="relative flex-1 px-4 sm:px-6 pt-14 sm:pt-20 pb-12 overflow-hidden">
+        <div className="pointer-events-none absolute inset-x-0 -top-24 -z-10 flex justify-center">
+          <div className="h-72 w-[36rem] rounded-full bg-gradient-to-tr from-rose-200/40 via-amber-100/30 to-indigo-200/40 dark:from-rose-950/30 dark:via-amber-950/20 dark:to-indigo-950/30 blur-3xl" />
+        </div>
+
         {!result ? (
-          <div className="max-w-3xl mx-auto text-center space-y-6">
+          <div className="max-w-3xl mx-auto text-center space-y-7">
             <div className="space-y-3">
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-neutral-950 dark:text-white">
-                Everything You Love. Ready to Save.
+              <p className="font-handwritten text-2xl sm:text-3xl text-rose-600 dark:text-rose-400 tracking-wide">
+                Save What You Love.
+              </p>
+              <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-neutral-950 dark:text-white leading-[1.1]">
+                Everything You Love.{' '}
+                <span className="font-handwritten text-5xl sm:text-7xl font-bold text-neutral-800 dark:text-neutral-200">
+                  Ready to Save.
+                </span>
               </h1>
-              <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto">
+              <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto pt-1">
                 Download Instagram Reels, Posts, Stories, and more in just a few clicks.
               </p>
             </div>
