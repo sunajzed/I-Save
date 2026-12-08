@@ -1,9 +1,11 @@
 {
-  "name": "instaflux",
+  "name": "instaflux-root",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "cd frontend && npm install --include=dev && npm run build && cd ../backend && npm install --include=dev && npm run build",
-    "start": "node backend/dist/server.js"
+    "dev": "npm run dev --prefix instaflux",
+    "build": "npm run build --prefix instaflux",
+    "start": "node instaflux/backend/dist/server.js",
+    "test": "npm test --prefix instaflux"
   }
 }
