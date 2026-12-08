@@ -12,3 +12,14 @@
 .font-handwritten {
   font-family: 'Caveat', cursive;
 }
+
+@keyframes bar-loader {
+  0% {
+    transform: scaleY(0.45);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}

@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { DownloaderCard } from './components/DownloaderCard';
 import { ResultsView } from './components/ResultsView';
 import { HistorySection } from './components/HistorySection';
+import { BarLoader } from './components/BarLoader';
 import { fetchInstagramMedia } from './services/api';
 import type {
   DownloadHistoryItem,
@@ -205,13 +206,8 @@ export function App() {
               onToggleAutoFetch={handleToggleAutoFetch}
             />
 
-            {/* Loading Skeleton */}
-            {loading && (
-              <div className="max-w-lg mx-auto mt-8 p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 animate-pulse space-y-4">
-                <div className="h-64 bg-neutral-200 dark:bg-neutral-800 rounded-xl" />
-                <div className="h-10 bg-neutral-200 dark:bg-neutral-800 rounded-xl" />
-              </div>
-            )}
+            {/* Bar Loader */}
+            {loading && <BarLoader />}
 
             {/* Error State */}
             {error && !loading && (
