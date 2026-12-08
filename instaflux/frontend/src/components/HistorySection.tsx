@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Trash2, Clock, ExternalLink } from 'lucide-react';
-import type { DownloadHistoryItem } from '../types/instagram';
+import type { DownloadHistoryItem, InstagramContentType } from '../types/instagram';
 
 interface HistorySectionProps {
   history: DownloadHistoryItem[];
@@ -7,33 +8,59 @@ interface HistorySectionProps {
   onSelectUrl: (url: string) => void;
 }
 
+const FILTERS: ('all' | InstagramContentType)[] = ['all', 'reel', 'post', 'carousel'];
+
 export function HistorySection({
   history,
   onClearHistory,
   onSelectUrl,
 }: HistorySectionProps) {
+  const [filter, setFilter] = useState<'all' | InstagramContentType>('all');
+
   if (history.length === 0) {
     return null;
   }
 
+  const filtered =
+    filter === 'all' ? history : history.filter((item) => item.contentType === filter);
+
   return (
     <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-neutral-950 dark:text-white">
           <Clock className="w-4 h-4 text-neutral-500" />
           <span>Recent Downloads</span>
         </div>
-        <button
-          onClick={onClearHistory}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-          <span>Clear History</span>
-        </button>
+
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-900 p-1 rounded-lg">
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
+                  filter === f
+                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-xs'
+                    : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-200'
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={onClearHistory}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer ml-2"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Clear</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {history.map((item) => (
+        {filtered.map((item) => (
           <button
             key={item.id}
             onClick={() => onSelectUrl(item.url)}

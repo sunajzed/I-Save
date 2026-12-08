@@ -13,12 +13,19 @@ import type {
 
 const HISTORY_KEY = 'instaflux_history';
 const THEME_KEY = 'instaflux_theme';
+const AUTOFETCH_KEY = 'instaflux_autofetch';
 
 export function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     const saved = localStorage.getItem(THEME_KEY);
     return saved === 'dark';
   });
+
+  const [autoFetch, setAutoFetch] = useState<boolean>(() => {
+    return localStorage.getItem(AUTOFETCH_KEY) !== 'false';
+  });
+
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
 
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -49,7 +56,43 @@ export function App() {
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 3500);
-    return () => clearTimeout(timer);
+    useEffect(() => {
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get('url') || params.get('text') || '';
+    const match = shared.match(/https?:\/\/(www\.)?instagram\.com\/[^\s]+/i);
+    if (match) {
+      setUrl(match[0]);
+      handleFetch(match[0]);
+      window.history.replaceState({}, '', '/');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
+
+  const handleToggleAutoFetch = () => {
+    setAutoFetch((prev) => {
+      const next = !prev;
+      localStorage.setItem(AUTOFETCH_KEY, String(next));
+      return next;
+    });
+  };
+
+  return () => clearTimeout(timer);
   }, [toast]);
 
   const showToast = (type: 'success' | 'error', message: string) => {
@@ -105,6 +148,42 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  useEffect(() => {
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get('url') || params.get('text') || '';
+    const match = shared.match(/https?:\/\/(www\.)?instagram\.com\/[^\s]+/i);
+    if (match) {
+      setUrl(match[0]);
+      handleFetch(match[0]);
+      window.history.replaceState({}, '', '/');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
+
+  const handleToggleAutoFetch = () => {
+    setAutoFetch((prev) => {
+      const next = !prev;
+      localStorage.setItem(AUTOFETCH_KEY, String(next));
+      return next;
+    });
+  };
+
   return (
     <div id="home" className="min-h-screen flex flex-col bg-white dark:bg-neutral-950 text-neutral-950 dark:text-neutral-50">
       <Header
@@ -114,6 +193,8 @@ export function App() {
           setResult(null);
           setError(null);
         }}
+        canInstall={Boolean(installPrompt)}
+        onInstall={handleInstall}
       />
 
       {/* Toast Notification */}
@@ -153,9 +234,11 @@ export function App() {
             <DownloaderCard
               url={url}
               onChangeUrl={setUrl}
-              onFetch={() => handleFetch()}
+              onFetch={(override) => handleFetch(override)}
               loading={loading}
               onPasteError={(msg) => showToast('error', msg)}
+              autoFetch={autoFetch}
+              onToggleAutoFetch={handleToggleAutoFetch}
             />
 
             {/* Loading Skeleton */}

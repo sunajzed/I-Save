@@ -4,9 +4,11 @@ import { detectInstagramUrlType } from '../services/api';
 interface DownloaderCardProps {
   url: string;
   onChangeUrl: (val: string) => void;
-  onFetch: () => void;
+  onFetch: (overrideUrl?: string) => void;
   loading: boolean;
   onPasteError: (msg: string) => void;
+  autoFetch: boolean;
+  onToggleAutoFetch: () => void;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -23,6 +25,8 @@ export function DownloaderCard({
   onFetch,
   loading,
   onPasteError,
+  autoFetch,
+  onToggleAutoFetch,
 }: DownloaderCardProps) {
   const detectedType = url ? detectInstagramUrlType(url) : null;
 
@@ -30,7 +34,11 @@ export function DownloaderCard({
     try {
       const text = await navigator.clipboard.readText();
       if (text) {
-        onChangeUrl(text.trim());
+        const trimmed = text.trim();
+        onChangeUrl(trimmed);
+        if (autoFetch && detectInstagramUrlType(trimmed)) {
+          onFetch(trimmed);
+        }
       }
     } catch {
       onPasteError('Clipboard access denied. Please paste the URL manually.');
@@ -116,9 +124,20 @@ export function DownloaderCard({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1 text-neutral-500 dark:text-neutral-400">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>No Instagram password required.</span>
+          <div className="flex items-center gap-3 text-neutral-500 dark:text-neutral-400">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={autoFetch}
+                onChange={onToggleAutoFetch}
+                className="rounded border-neutral-300 dark:border-neutral-700 accent-neutral-950 dark:accent-white"
+              />
+              <span>Auto-fetch</span>
+            </label>
+            <div className="flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>No password required.</span>
+            </div>
           </div>
         </div>
       </form>
