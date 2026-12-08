@@ -23,3 +23,19 @@
     opacity: 1;
   }
 }
+
+.bubble-char {
+  display: inline-block;
+  transition: transform 0.25s ease, font-weight 0.25s ease, color 0.25s ease;
+}
+
+.bubble-char:hover {
+  font-weight: 900;
+  transform: scale(1.14);
+}
+
+.bubble-char:hover + .bubble-char,
+.bubble-char:has(+ .bubble-char:hover) {
+  font-weight: 600;
+  transform: scale(1.06);
+}

@@ -185,8 +185,12 @@ export function App() {
               <p className="font-handwritten text-2xl sm:text-3xl text-rose-600 dark:text-rose-400 tracking-wide">
                 Save What You Love.
               </p>
-              <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-neutral-950 dark:text-white leading-[1.1]">
-                Everything You Love.{' '}
+              <h1 className="text-4xl sm:text-6xl font-light tracking-tight text-neutral-950 dark:text-white leading-[1.1] cursor-default">
+                {'Everything You Love.'.split('').map((char, idx) => (
+                  <span key={idx} className="bubble-char">
+                    {char === ' ' ? '\u00A0' : char}
+                  </span>
+                ))}{' '}
                 <span className="font-handwritten text-5xl sm:text-7xl font-bold text-neutral-800 dark:text-neutral-200">
                   Ready to Save.
                 </span>
