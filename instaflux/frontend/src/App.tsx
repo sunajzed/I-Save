@@ -56,43 +56,7 @@ export function App() {
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 3500);
-    useEffect(() => {
-    const handleBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-  }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const shared = params.get('url') || params.get('text') || '';
-    const match = shared.match(/https?:\/\/(www\.)?instagram\.com\/[^\s]+/i);
-    if (match) {
-      setUrl(match[0]);
-      handleFetch(match[0]);
-      window.history.replaceState({}, '', '/');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleInstall = async () => {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    await installPrompt.userChoice;
-    setInstallPrompt(null);
-  };
-
-  const handleToggleAutoFetch = () => {
-    setAutoFetch((prev) => {
-      const next = !prev;
-      localStorage.setItem(AUTOFETCH_KEY, String(next));
-      return next;
-    });
-  };
-
-  return () => clearTimeout(timer);
+    return () => clearTimeout(timer);
   }, [toast]);
 
   const showToast = (type: 'success' | 'error', message: string) => {
