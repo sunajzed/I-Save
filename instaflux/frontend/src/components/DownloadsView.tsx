@@ -56,6 +56,14 @@ function DownloadCard({
           }}
           className="w-14 h-14 rounded-xl object-cover bg-neutral-100 dark:bg-neutral-800 shrink-0"
         />
+      ) : task.filename.toLowerCase().endsWith('.mp4') ? (
+        <video
+          src={`${task.url}?inline=1#t=0.1`}
+          muted
+          playsInline
+          preload="metadata"
+          className="w-14 h-14 rounded-xl object-cover bg-neutral-100 dark:bg-neutral-800 shrink-0"
+        />
       ) : (
         <div className="w-14 h-14 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400 shrink-0">
           <Download className="w-5 h-5" />
