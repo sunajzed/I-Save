@@ -148,10 +148,25 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
     const response = await this.client.get('/fetch', { params: { url } });
     const payload = response.data;
     if (!payload?.ok) {
+      const rawMsg = String(payload?.error || payload?.message || '');
+      if (/private/i.test(rawMsg)) {
+        throw new AppError(
+          'This account is private. INSTAFLUX only supports publicly accessible media.',
+          403,
+          'PRIVATE_ACCOUNT'
+        );
+      }
+      if (contentType === 'story' || /expired|24\s*h/i.test(rawMsg)) {
+        throw new AppError(
+          'This Story has expired or is from a private account.',
+          404,
+          'EXPIRED_STORY'
+        );
+      }
       throw new AppError(
-        payload?.error || payload?.message || 'Content not found or unavailable.',
+        rawMsg || 'This content could not be found. It may have been deleted or the link is incorrect.',
         404,
-        contentType === 'story' ? 'EXPIRED_STORY' : 'DELETED_CONTENT'
+        'DELETED_CONTENT'
       );
     }
 
