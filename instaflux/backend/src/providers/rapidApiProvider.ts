@@ -205,7 +205,10 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
 
     let response;
     try {
-      response = await this.client.get('/fetch', { params: { url } });
+      response = await this.client.get('/fetch', {
+        params: { url },
+        timeout: contentType === 'story' ? 10000 : env.requestTimeoutMs,
+      });
     } catch (err) {
       if (contentType === 'story') {
         throw new AppError(
