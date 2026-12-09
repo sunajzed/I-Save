@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "npm run dev --prefix instaflux",
-    "build": "npm run build --prefix instaflux",
-    "start": "node instaflux/backend/dist/server.js",
-    "test": "npm test --prefix instaflux"
+    "dev": "npm run dev --prefix Vylo",
+    "build": "npm run build --prefix Vylo",
+    "start": "node Vylo/backend/dist/server.js",
+    "test": "npm test --prefix Vylo"
   }
 }
