@@ -28,6 +28,12 @@ export function App() {
   const [cooldown, setCooldown] = useState<number>(0);
   const [activeTab, setActiveTab] = useState<'downloader' | 'downloads'>('downloader');
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [booting, setBooting] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setBooting(false), 650);
+    return () => clearTimeout(t);
+  }, []);
 
   const {
     tasks,
@@ -226,6 +232,23 @@ export function App() {
 
   return (
     <div id="home" className="min-h-screen flex flex-col bg-white dark:bg-neutral-950 text-neutral-950 dark:text-neutral-50">
+      {booting && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white dark:bg-neutral-950 transition-opacity duration-300">
+          <img
+            src="/logo.jpg"
+            alt="INSTAFLUX"
+            className="w-16 h-16 rounded-2xl object-cover shadow-lg ring-1 ring-neutral-200 dark:ring-neutral-800 animate-pulse"
+          />
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold tracking-tight text-xl text-neutral-950 dark:text-white">
+              INSTAFLUX
+            </span>
+            <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
+              2.0
+            </span>
+          </div>
+        </div>
+      )}
       <Header
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((prev) => !prev)}

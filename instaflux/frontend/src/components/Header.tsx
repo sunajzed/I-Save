@@ -1,4 +1,4 @@
-import { Moon, Sun, Download, Smartphone, FolderDown } from 'lucide-react';
+import { Moon, Sun, Smartphone, FolderDown } from 'lucide-react';
 
 interface HeaderProps {
   darkMode: boolean;
@@ -32,9 +32,11 @@ export function Header({
           className="flex items-center gap-2.5 text-left group cursor-pointer"
           aria-label="INSTAFLUX Home"
         >
-          <div className="w-8 h-8 rounded-lg bg-violet-600 text-white flex items-center justify-center shadow-sm shadow-violet-600/30 transition-transform group-hover:scale-105">
-            <Download className="w-4 h-4 stroke-[2.5]" />
-          </div>
+          <img
+            src="/logo.jpg"
+            alt="INSTAFLUX Logo"
+            className="w-9 h-9 rounded-xl object-cover ring-1 ring-neutral-200 dark:ring-neutral-800 shadow-sm transition-transform group-hover:scale-105"
+          />
           <div className="flex items-center gap-1.5">
             <span className="font-bold tracking-tight text-lg text-neutral-950 dark:text-white">
               INSTAFLUX
