@@ -139,14 +139,24 @@ export function HistorySection({
             className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors text-left cursor-pointer"
           >
             {item.thumbnail ? (
-              <img
-                src={item.thumbnail}
-                alt={item.username || 'Media'}
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).style.display = 'none';
-                }}
-                className="w-12 h-12 rounded-lg object-cover bg-neutral-100 dark:bg-neutral-800 shrink-0"
-              />
+              item.contentType === 'reel' || item.contentType === 'story' || item.contentType === 'youtube' ? (
+                <video
+                  src={`${item.thumbnail}#t=0.1`}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="w-12 h-12 rounded-lg object-cover bg-neutral-100 dark:bg-neutral-800 shrink-0"
+                />
+              ) : (
+                <img
+                  src={item.thumbnail}
+                  alt={item.username || 'Media'}
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).style.display = 'none';
+                  }}
+                  className="w-12 h-12 rounded-lg object-cover bg-neutral-100 dark:bg-neutral-800 shrink-0"
+                />
+              )
             ) : (
               <div className="w-12 h-12 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-xs font-bold uppercase text-neutral-500 shrink-0">
                 {item.contentType.slice(0, 2)}

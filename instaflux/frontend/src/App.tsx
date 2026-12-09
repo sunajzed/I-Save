@@ -150,7 +150,7 @@ export function App() {
     const targetItem = item || result.media[0];
     const thumb = targetItem?.thumbnailToken
       ? `/api/download/${encodeURIComponent(targetItem.thumbnailToken)}?inline=1`
-      : targetItem?.type === 'image' && targetItem?.downloadToken
+      : targetItem?.downloadToken
       ? `/api/download/${encodeURIComponent(targetItem.downloadToken)}?inline=1`
       : undefined;
 
