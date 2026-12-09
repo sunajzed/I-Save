@@ -156,11 +156,44 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
     username?: string
   ): Promise<InstagramFetchResponse> {
     if (contentType === 'youtube') {
-      throw new AppError(
-        'YouTube downloads are not supported by the current media provider. Please use an Instagram Reel, Post, Carousel, or Story URL.',
-        400,
-        'UNSUPPORTED_CONTENT_TYPE'
+      const ytRes = await axios.post(
+        'https://social-download-all-in-one.p.rapidapi.com/v1/social/autolink',
+        { url },
+        {
+          timeout: env.requestTimeoutMs,
+          headers: {
+            'X-RapidAPI-Key': env.mediaProviderApiKey,
+            'X-RapidAPI-Host': 'social-download-all-in-one.p.rapidapi.com',
+            'Content-Type': 'application/json',
+          },
+        }
       );
+      const payload = ytRes.data;
+      if (payload?.error || !Array.isArray(payload?.medias) || payload.medias.length === 0) {
+        throw new AppError('Could not retrieve YouTube video.', 404, 'DELETED_CONTENT');
+      }
+      const videos = payload.medias.filter(
+        (m: any) => m.type === 'video' && (m.extension === 'mp4' || !m.extension)
+      );
+      const best = videos[0] || payload.medias[0];
+      return {
+        success: true,
+        contentType: 'youtube',
+        username: payload.author || 'youtube',
+        caption: payload.title,
+        media: [
+          {
+            id: uuidv4(),
+            type: best.type === 'audio' ? 'video' : 'video',
+            url: best.url,
+            thumbnail: payload.thumbnail,
+            format: best.extension || 'mp4',
+            quality: best.quality || 'HD',
+            duration: payload.duration,
+          },
+        ],
+        provider: 'social-download-all-in-one',
+      };
     }
 
     const response = await this.client.get('/fetch', { params: { url } });
