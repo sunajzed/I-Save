@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
-import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { AlertCircle, CheckCircle2, RefreshCw, ClipboardPaste } from 'lucide-react';
 import { Header } from './components/Header';
 import { DownloaderCard } from './components/DownloaderCard';
 import { ResultsView } from './components/ResultsView';
 import { HistorySection } from './components/HistorySection';
 import { BarLoader } from './components/BarLoader';
 import { DownloadsView } from './components/DownloadsView';
+import { CommandPalette } from './components/CommandPalette';
 import { useDownloadManager } from './hooks/useDownloadManager';
-import { fetchInstagramMedia } from './services/api';
+import { cleanMediaUrl, fetchInstagramMedia } from './services/api';
 import type {
   DownloadHistoryItem,
   InstagramFetchResponse,
@@ -26,15 +27,29 @@ export function App() {
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [cooldown, setCooldown] = useState<number>(0);
   const [activeTab, setActiveTab] = useState<'downloader' | 'downloads'>('downloader');
+  const [cmdOpen, setCmdOpen] = useState(false);
 
   const {
     tasks,
     enqueueDownload,
+    pauseDownload,
+    resumeDownload,
     cancelDownload,
     retryDownload,
     removeDownload,
     clearCompleted,
   } = useDownloadManager();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((p) => !p);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const activeDownloadsCount = tasks.filter(
     (t) => t.status === 'downloading' || t.status === 'preparing' || t.status === 'queued'
@@ -245,6 +260,8 @@ export function App() {
         {activeTab === 'downloads' ? (
           <DownloadsView
             tasks={tasks}
+            onPause={pauseDownload}
+            onResume={resumeDownload}
             onCancel={cancelDownload}
             onRetry={retryDownload}
             onRemove={removeDownload}
@@ -334,6 +351,42 @@ export function App() {
           onImportHistory={handleImportHistory}
         />
       </main>
+
+      {/* Mobile Quick-Paste FAB */}
+      {activeTab === 'downloader' && !result && (
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              const text = await navigator.clipboard.readText();
+              if (text) {
+                const cleaned = cleanMediaUrl(text);
+                setUrl(cleaned);
+                handleFetch(cleaned);
+              }
+            } catch {
+              showToast('error', 'Clipboard access denied.');
+            }
+          }}
+          className="sm:hidden fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-violet-600 text-white text-xs font-semibold shadow-lg shadow-violet-600/30 active:scale-95 transition-transform cursor-pointer"
+          aria-label="Quick Paste and Fetch"
+        >
+          <ClipboardPaste className="w-4 h-4" />
+          <span>Paste</span>
+        </button>
+      )}
+
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        onGoDownloader={() => {
+          setActiveTab('downloader');
+          setResult(null);
+        }}
+        onGoDownloads={() => setActiveTab('downloads')}
+        onToggleTheme={() => setDarkMode((p) => !p)}
+        onClearHistory={handleClearHistory}
+      />
 
       <footer className="border-t border-neutral-200/80 dark:border-neutral-800 py-6 px-4 text-center text-xs text-neutral-500 dark:text-neutral-400">
         © {new Date().getFullYear()} INSTAFLUX — Save What You Love. Only download publicly accessible media you are authorized to save.

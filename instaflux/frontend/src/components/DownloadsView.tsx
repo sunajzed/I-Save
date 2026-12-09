@@ -8,6 +8,8 @@ import {
   Trash2,
   ArrowLeft,
   Download,
+  Pause,
+  Play,
 } from 'lucide-react';
 import {
   formatBytes,
@@ -18,6 +20,8 @@ import {
 
 interface DownloadsViewProps {
   tasks: DownloadTask[];
+  onPause: (id: string) => void;
+  onResume: (id: string) => void;
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
   onRemove: (id: string) => void;
@@ -27,11 +31,15 @@ interface DownloadsViewProps {
 
 function DownloadCard({
   task,
+  onPause,
+  onResume,
   onCancel,
   onRetry,
   onRemove,
 }: {
   task: DownloadTask;
+  onPause: (id: string) => void;
+  onResume: (id: string) => void;
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
   onRemove: (id: string) => void;
@@ -98,7 +106,27 @@ function DownloadCard({
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
-            {(isActive || task.status === 'queued') && (
+            {isActive && (
+              <button
+                onClick={() => onPause(task.id)}
+                className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                title="Pause"
+                aria-label="Pause download"
+              >
+                <Pause className="w-4 h-4" />
+              </button>
+            )}
+            {task.status === 'paused' && (
+              <button
+                onClick={() => onResume(task.id)}
+                className="p-1.5 rounded-lg text-violet-600 dark:text-violet-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                title="Resume"
+                aria-label="Resume download"
+              >
+                <Play className="w-4 h-4" />
+              </button>
+            )}
+            {(isActive || task.status === 'queued' || task.status === 'paused') && (
               <button
                 onClick={() => onCancel(task.id)}
                 className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
@@ -155,6 +183,8 @@ function DownloadCard({
 
 export function DownloadsView({
   tasks,
+  onPause,
+  onResume,
   onCancel,
   onRetry,
   onRemove,
@@ -162,7 +192,7 @@ export function DownloadsView({
   onBackToDownloader,
 }: DownloadsViewProps) {
   const active = tasks.filter(
-    (t) => t.status === 'downloading' || t.status === 'preparing'
+    (t) => t.status === 'downloading' || t.status === 'preparing' || t.status === 'paused'
   );
   const queued = tasks.filter((t) => t.status === 'queued');
   const completed = tasks.filter((t) => t.status === 'completed');
@@ -247,6 +277,8 @@ export function DownloadsView({
                       <DownloadCard
                         key={task.id}
                         task={task}
+                        onPause={onPause}
+                        onResume={onResume}
                         onCancel={onCancel}
                         onRetry={onRetry}
                         onRemove={onRemove}

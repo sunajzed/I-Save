@@ -4,6 +4,7 @@ export type DownloadStatus =
   | 'queued'
   | 'preparing'
   | 'downloading'
+  | 'paused'
   | 'completed'
   | 'failed'
   | 'cancelled';
@@ -63,6 +64,8 @@ export function useDownloadManager() {
   });
 
   const controllersRef = useRef<Map<string, AbortController>>(new Map());
+  const chunksMapRef = useRef<Map<string, Uint8Array[]>>(new Map());
+  const pausedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     try {
@@ -81,27 +84,40 @@ export function useDownloadManager() {
       const controller = new AbortController();
       controllersRef.current.set(task.id, controller);
 
+      const existingChunks = chunksMapRef.current.get(task.id) || [];
+      const resumeFrom = existingChunks.reduce((acc, c) => acc + c.length, 0);
+
       updateTask(task.id, {
         status: 'preparing',
-        downloadedBytes: 0,
-        totalBytes: 0,
+        downloadedBytes: resumeFrom,
         speedBps: 0,
         etaSeconds: null,
         error: undefined,
       });
 
       try {
-        const response = await fetch(task.url, { signal: controller.signal });
+        const headers: Record<string, string> = {};
+        if (resumeFrom > 0) {
+          headers['Range'] = `bytes=${resumeFrom}-`;
+        }
+        const response = await fetch(task.url, { signal: controller.signal, headers });
         if (!response.ok) {
           throw new Error(`Server returned ${response.status}. Link may have expired.`);
         }
 
+        const isPartial = response.status === 206;
         const contentLength = response.headers.get('Content-Length');
-        const totalBytes = contentLength ? parseInt(contentLength, 10) : 0;
+        const chunkTotal = contentLength ? parseInt(contentLength, 10) : 0;
+        const totalBytes = isPartial ? resumeFrom + chunkTotal : chunkTotal || task.totalBytes;
+
+        const chunks: Uint8Array[] = isPartial ? [...existingChunks] : [];
+        let received = isPartial ? resumeFrom : 0;
+        chunksMapRef.current.set(task.id, chunks);
 
         if (!response.body) {
           const blob = await response.blob();
           triggerSave(blob, task.filename);
+          chunksMapRef.current.delete(task.id);
           updateTask(task.id, {
             status: 'completed',
             downloadedBytes: blob.size,
@@ -113,9 +129,8 @@ export function useDownloadManager() {
         }
 
         const reader = response.body.getReader();
-        const chunks: Uint8Array[] = [];
-        let received = 0;
         const startTime = performance.now();
+        const startBytes = received;
         let lastUiUpdate = startTime;
 
         updateTask(task.id, { status: 'downloading', totalBytes });
@@ -130,7 +145,7 @@ export function useDownloadManager() {
             const now = performance.now();
             if (now - lastUiUpdate >= 120) {
               const elapsedSec = Math.max(0.1, (now - startTime) / 1000);
-              const speedBps = received / elapsedSec;
+              const speedBps = (received - startBytes) / elapsedSec;
               const etaSeconds =
                 totalBytes > 0 && speedBps > 0 ? (totalBytes - received) / speedBps : null;
 
@@ -150,6 +165,7 @@ export function useDownloadManager() {
           type: response.headers.get('Content-Type') || 'application/octet-stream',
         });
         triggerSave(blob, task.filename);
+        chunksMapRef.current.delete(task.id);
 
         updateTask(task.id, {
           status: 'completed',
@@ -171,8 +187,15 @@ export function useDownloadManager() {
         }
       } catch (err: any) {
         if (err?.name === 'AbortError') {
-          updateTask(task.id, { status: 'cancelled', speedBps: 0, etaSeconds: null });
+          if (pausedIdsRef.current.has(task.id)) {
+            pausedIdsRef.current.delete(task.id);
+            updateTask(task.id, { status: 'paused', speedBps: 0, etaSeconds: null });
+          } else {
+            chunksMapRef.current.delete(task.id);
+            updateTask(task.id, { status: 'cancelled', speedBps: 0, etaSeconds: null });
+          }
         } else {
+          chunksMapRef.current.delete(task.id);
           updateTask(task.id, {
             status: 'failed',
             speedBps: 0,
@@ -222,6 +245,24 @@ export function useDownloadManager() {
     []
   );
 
+  const pauseDownload = useCallback((id: string) => {
+    const controller = controllersRef.current.get(id);
+    if (controller) {
+      pausedIdsRef.current.add(id);
+      controller.abort();
+    } else {
+      setTasks((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, status: 'paused' } : t))
+      );
+    }
+  }, []);
+
+  const resumeDownload = useCallback((id: string) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, status: 'queued' } : t))
+    );
+  }, []);
+
   const cancelDownload = useCallback((id: string) => {
     const controller = controllersRef.current.get(id);
     if (controller) {
@@ -258,6 +299,8 @@ export function useDownloadManager() {
   return {
     tasks,
     enqueueDownload,
+    pauseDownload,
+    resumeDownload,
     cancelDownload,
     retryDownload,
     removeDownload,
