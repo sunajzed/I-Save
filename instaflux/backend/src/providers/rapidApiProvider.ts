@@ -142,7 +142,7 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
 
   private async fetchFromCoder2077(
     url: string,
-    contentType: 'reel' | 'post' | 'carousel' | 'story' | 'profile',
+    contentType: 'reel' | 'post' | 'carousel' | 'story' | 'profile' | 'youtube',
     username?: string
   ): Promise<InstagramFetchResponse> {
     const response = await this.client.get('/fetch', { params: { url } });
@@ -231,7 +231,8 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
     this.ensureConfigured();
     try {
       if (env.mediaProviderBaseUrl.includes('instagram-downloader-download-instagram-videos-stories1')) {
-        return await this.fetchFromCoder2077(url, requestedType);
+        const isYoutube = /youtube\.com|youtu\.be/i.test(url);
+        return await this.fetchFromCoder2077(url, isYoutube ? 'youtube' : requestedType);
       }
 
       if (env.mediaProviderBaseUrl.includes('social-download-all-in-one')) {

@@ -8,6 +8,13 @@ const ALLOWED_INSTAGRAM_HOSTS = new Set([
   'www.instagr.am',
 ]);
 
+const ALLOWED_YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'youtu.be',
+]);
+
 const RESERVED_PATHS = new Set([
   'explore',
   'accounts',
@@ -54,9 +61,17 @@ export function parseInstagramUrl(rawUrl: string): ParsedInstagramUrl {
   }
 
   const hostname = parsed.hostname.toLowerCase();
+  if (ALLOWED_YOUTUBE_HOSTS.has(hostname)) {
+    return {
+      originalUrl: rawUrl,
+      normalizedUrl: parsed.toString(),
+      contentType: 'youtube',
+    };
+  }
+
   if (!ALLOWED_INSTAGRAM_HOSTS.has(hostname)) {
     throw new AppError(
-      'Only official Instagram URLs (instagram.com) are supported.',
+      'Only official Instagram or YouTube URLs are supported.',
       400,
       'UNSUPPORTED_URL'
     );
@@ -164,12 +179,14 @@ export function isAllowedMediaUrl(mediaUrl: string): boolean {
       return false;
     }
 
-    // Allow Instagram / Facebook CDN domains
+    // Allow Instagram / Facebook / YouTube CDN domains
     return (
       host.endsWith('.cdninstagram.com') ||
       host === 'cdninstagram.com' ||
       host.endsWith('.fbcdn.net') ||
-      host.endsWith('.instagram.com')
+      host.endsWith('.instagram.com') ||
+      host.endsWith('.googlevideo.com') ||
+      host.endsWith('.ytimg.com')
     );
   } catch {
     return false;

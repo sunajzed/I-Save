@@ -3,7 +3,8 @@ export type InstagramContentType =
   | 'post'
   | 'carousel'
   | 'story'
-  | 'profile';
+  | 'profile'
+  | 'youtube';
 
 export type MediaItemType = 'video' | 'image';
 

@@ -27,6 +27,7 @@ export function App() {
   });
 
   const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [cooldown, setCooldown] = useState<number>(0);
 
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -60,6 +61,12 @@ export function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setInterval(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [cooldown]);
+
   const showToast = (type: 'success' | 'error', message: string) => {
     setToast({ type, message });
   };
@@ -78,10 +85,53 @@ export function App() {
     } catch (err: any) {
       const msg = err?.message || 'Failed to fetch media. Please check the URL and try again.';
       setError(msg);
+      if (/too many requests|quota|rate limit/i.test(msg)) {
+        setCooldown(60);
+      }
       showToast('error', msg);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleBatchFetch = async (urls: string[]) => {
+    setLoading(true);
+    setError(null);
+    const allMedia: MediaItem[] = [];
+    let lastUsername: string | undefined;
+
+    for (const u of urls) {
+      try {
+        const res = await fetchInstagramMedia(u);
+        allMedia.push(...res.media);
+        if (res.username) lastUsername = res.username;
+      } catch {
+        // Continue queue on individual failure
+      }
+    }
+
+    setLoading(false);
+    if (allMedia.length === 0) {
+      const msg = 'No media could be retrieved from the batch URLs.';
+      setError(msg);
+      showToast('error', msg);
+      return;
+    }
+
+    setResult({
+      success: true,
+      contentType: 'carousel',
+      username: lastUsername || 'batch',
+      media: allMedia,
+    });
+    showToast('success', `Fetched ${allMedia.length} items from batch.`);
+  };
+
+  const handleImportHistory = (items: DownloadHistoryItem[]) => {
+    const merged = [...items, ...history].slice(0, 20);
+    setHistory(merged);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(merged));
+    showToast('success', `Imported ${items.length} history items.`);
   };
 
   const handleDownloadTriggered = (item?: MediaItem) => {
@@ -204,6 +254,7 @@ export function App() {
               url={url}
               onChangeUrl={setUrl}
               onFetch={(override) => handleFetch(override)}
+              onBatchFetch={handleBatchFetch}
               loading={loading}
               onPasteError={(msg) => showToast('error', msg)}
               autoFetch={autoFetch}
@@ -222,10 +273,11 @@ export function App() {
                 </div>
                 <button
                   onClick={() => handleFetch()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition-colors shrink-0 cursor-pointer"
+                  disabled={cooldown > 0}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Retry</span>
+                  <span>{cooldown > 0 ? `Wait ${cooldown}s` : 'Retry'}</span>
                 </button>
               </div>
             )}
@@ -242,6 +294,7 @@ export function App() {
           history={history}
           onClearHistory={handleClearHistory}
           onSelectUrl={handleSelectHistoryUrl}
+          onImportHistory={handleImportHistory}
         />
       </main>
 

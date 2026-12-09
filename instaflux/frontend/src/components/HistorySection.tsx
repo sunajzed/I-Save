@@ -1,28 +1,71 @@
-import { useState } from 'react';
-import { Trash2, Clock, ExternalLink } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Trash2, Clock, ExternalLink, Download, Upload } from 'lucide-react';
 import type { DownloadHistoryItem, InstagramContentType } from '../types/instagram';
 
 interface HistorySectionProps {
   history: DownloadHistoryItem[];
   onClearHistory: () => void;
   onSelectUrl: (url: string) => void;
+  onImportHistory?: (items: DownloadHistoryItem[]) => void;
 }
 
-const FILTERS: ('all' | InstagramContentType)[] = ['all', 'reel', 'post', 'carousel'];
+const FILTERS: ('all' | InstagramContentType)[] = [
+  'all',
+  'reel',
+  'post',
+  'carousel',
+  'youtube',
+];
 
 export function HistorySection({
   history,
   onClearHistory,
   onSelectUrl,
+  onImportHistory,
 }: HistorySectionProps) {
   const [filter, setFilter] = useState<'all' | InstagramContentType>('all');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  if (history.length === 0) {
+  if (history.length === 0 && !onImportHistory) {
     return null;
   }
 
   const filtered =
     filter === 'all' ? history : history.filter((item) => item.contentType === filter);
+
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(history, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `instaflux_history_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  };
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !onImportHistory) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (Array.isArray(parsed)) {
+          onImportHistory(parsed);
+        }
+      } catch {
+        // Ignore invalid JSON
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  if (history.length === 0) {
+    return null;
+  }
 
   return (
     <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
@@ -32,7 +75,7 @@ export function HistorySection({
           <span>Recent Downloads</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-900 p-1 rounded-lg">
             {FILTERS.map((f) => (
               <button
@@ -50,8 +93,37 @@ export function HistorySection({
           </div>
 
           <button
+            onClick={handleExport}
+            className="inline-flex items-center gap-1 text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer ml-1"
+            title="Export history JSON"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export</span>
+          </button>
+
+          {onImportHistory && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json"
+                onChange={handleImportFile}
+                className="hidden"
+              />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1 text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+                title="Import history JSON"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Import</span>
+              </button>
+            </>
+          )}
+
+          <button
             onClick={onClearHistory}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer ml-2"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer ml-1"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear</span>
@@ -69,7 +141,7 @@ export function HistorySection({
             {item.thumbnail ? (
               <img
                 src={item.thumbnail}
-                alt={item.username || 'Instagram media'}
+                alt={item.username || 'Media'}
                 className="w-12 h-12 rounded-lg object-cover bg-neutral-100 dark:bg-neutral-800 shrink-0"
               />
             ) : (

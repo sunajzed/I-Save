@@ -85,8 +85,23 @@ function triggerBlobDownload(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
 }
 
+export function cleanMediaUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    ['igsh', 'igshid', 'utm_source', 'utm_medium', 'utm_campaign', 'si'].forEach((p) =>
+      parsed.searchParams.delete(p)
+    );
+    return parsed.toString();
+  } catch {
+    return rawUrl.trim();
+  }
+}
+
 export function detectInstagramUrlType(url: string): InstagramContentType | null {
   const trimmed = url.trim().toLowerCase();
+  if (trimmed.includes('youtube.com') || trimmed.includes('youtu.be')) {
+    return 'youtube';
+  }
   if (!trimmed.includes('instagram.com') && !trimmed.includes('instagr.am')) {
     return null;
   }

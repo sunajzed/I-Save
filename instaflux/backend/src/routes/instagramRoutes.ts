@@ -34,6 +34,9 @@ async function handleFetch(
       case 'profile':
         result = await provider.fetchProfile(parsed.normalizedUrl, parsed.username);
         break;
+      case 'youtube':
+        result = await provider.fetchReel(parsed.normalizedUrl);
+        break;
     }
 
     const enriched = registerDownloads(result);

@@ -13,7 +13,9 @@ import {
   X,
   Share2,
   Loader2,
+  QrCode,
 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import type { InstagramFetchResponse, MediaItem } from '../types/instagram';
 import {
   downloadWithProgress,
@@ -46,6 +48,10 @@ export function ResultsView({
     () => new Set(result.media.map((m) => m.id))
   );
   const [lightboxItem, setLightboxItem] = useState<MediaItem | null>(null);
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
+  const [filenameMode, setFilenameMode] = useState<'default' | 'dated'>(() => {
+    return localStorage.getItem('instaflux_fname') === 'dated' ? 'dated' : 'default';
+  });
   const [copiedCaption, setCopiedCaption] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -73,9 +79,18 @@ export function ResultsView({
     });
   };
 
+  const buildFilename = (idx: number, ext: string) => {
+    const user = result.username || 'media';
+    if (filenameMode === 'dated') {
+      const date = new Date().toISOString().slice(0, 10);
+      return `${user}_${date}_${idx + 1}.${ext}`;
+    }
+    return `instaflux_${user}_${idx + 1}.${ext}`;
+  };
+
   const handleDownloadItem = async (item: MediaItem, idx: number) => {
     if (!item.downloadToken) return;
-    const filename = `instaflux_${result.username || 'media'}_${idx + 1}.${item.format}`;
+    const filename = buildFilename(idx, item.format);
     setDownloadingId(item.id);
     setProgress(0);
     try {
@@ -152,6 +167,31 @@ export function ResultsView({
         </button>
 
         <div className="flex items-center gap-2.5">
+          <select
+            value={filenameMode}
+            onChange={(e) => {
+              const val = e.target.value === 'dated' ? 'dated' : 'default';
+              setFilenameMode(val);
+              localStorage.setItem('instaflux_fname', val);
+            }}
+            aria-label="Filename format"
+            className="text-xs px-2.5 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 cursor-pointer"
+          >
+            <option value="default">instaflux_name</option>
+            <option value="dated">@user_date</option>
+          </select>
+          {result.media[0]?.downloadToken && (
+            <button
+              onClick={() =>
+                setQrUrl(`${window.location.origin}${getDownloadUrl(result.media[0].downloadToken!)}`)
+              }
+              className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
+              title="QR Code for Mobile"
+              aria-label="QR Code for Mobile"
+            >
+              <QrCode className="w-4 h-4" />
+            </button>
+          )}
           {typeof navigator !== 'undefined' && 'share' in navigator && (
             <button
               onClick={handleNativeShare}
@@ -453,6 +493,37 @@ export function ResultsView({
                 className="max-h-[90vh] max-w-full object-contain rounded-xl"
               />
             )}
+          </div>
+        </div>
+      )}
+
+      {/* QR Code Modal for Mobile Transfer */}
+      {qrUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          onClick={() => setQrUrl(null)}
+        >
+          <div
+            className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 max-w-xs w-full text-center space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-neutral-950 dark:text-white">
+                Scan to Download
+              </h3>
+              <button
+                onClick={() => setQrUrl(null)}
+                className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="bg-white p-4 rounded-xl inline-block">
+              <QRCodeSVG value={qrUrl} size={180} />
+            </div>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              Scan with your phone camera to download directly to your mobile device.
+            </p>
           </div>
         </div>
       )}
