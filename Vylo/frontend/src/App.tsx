@@ -233,19 +233,30 @@ export function App() {
   return (
     <div id="home" className="min-h-screen flex flex-col bg-white dark:bg-neutral-950 text-neutral-950 dark:text-neutral-50">
       {booting && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white dark:bg-neutral-950 transition-opacity duration-300">
-          <img
-            src="/logo.jpg"
-            alt="INSTAFLUX"
-            className="w-16 h-16 rounded-2xl object-cover shadow-lg ring-1 ring-neutral-200 dark:ring-neutral-800 animate-pulse"
-          />
-          <div className="flex items-center gap-1.5">
-            <span className="font-bold tracking-tight text-xl text-neutral-950 dark:text-white">
-              VYLO
-            </span>
-            <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
-              2.0
-            </span>
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-white dark:bg-neutral-950">
+          <div className="relative flex items-center justify-center">
+            <div className="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-violet-600/30 to-indigo-500/30 blur-xl animate-pulse" />
+            <img
+              src="/logo.jpg"
+              alt="VYLO"
+              className="relative w-20 h-20 rounded-2xl object-cover shadow-xl ring-1 ring-neutral-200 dark:ring-neutral-800"
+            />
+          </div>
+          <div className="text-center space-y-1">
+            <div className="flex items-center justify-center gap-1.5">
+              <span className="font-bold tracking-tight text-2xl text-neutral-950 dark:text-white">
+                VYLO
+              </span>
+              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
+                2.0
+              </span>
+            </div>
+            <p className="font-handwritten text-xl text-violet-600 dark:text-violet-400">
+              Save What You Love.
+            </p>
+          </div>
+          <div className="w-40 h-1 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+            <div className="h-full w-full bg-gradient-to-r from-violet-600 to-indigo-500 origin-left animate-[fade-up_0.6s_ease-out]" />
           </div>
         </div>
       )}
