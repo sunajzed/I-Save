@@ -142,6 +142,9 @@ export function HistorySection({
               <img
                 src={item.thumbnail}
                 alt={item.username || 'Media'}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).style.display = 'none';
+                }}
                 className="w-12 h-12 rounded-lg object-cover bg-neutral-100 dark:bg-neutral-800 shrink-0"
               />
             ) : (

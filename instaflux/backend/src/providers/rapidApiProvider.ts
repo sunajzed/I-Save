@@ -182,23 +182,24 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
       const videos = payload.medias.filter(
         (m: any) => m.type === 'video' && (m.extension === 'mp4' || !m.extension)
       );
-      const best = videos[0] || payload.medias[0];
+      const audios = payload.medias.filter((m: any) => m.type === 'audio');
+      const selectedStreams = [...videos.slice(0, 3), ...audios.slice(0, 1)];
+      const streams = selectedStreams.length > 0 ? selectedStreams : [payload.medias[0]];
+
       return {
         success: true,
         contentType: 'youtube',
         username: payload.author || 'youtube',
         caption: payload.title,
-        media: [
-          {
-            id: uuidv4(),
-            type: best.type === 'audio' ? 'video' : 'video',
-            url: best.url,
-            thumbnail: payload.thumbnail,
-            format: best.extension || 'mp4',
-            quality: best.quality || 'HD',
-            duration: payload.duration,
-          },
-        ],
+        media: streams.map((s: any) => ({
+          id: uuidv4(),
+          type: 'video',
+          url: s.url,
+          thumbnail: payload.thumbnail,
+          format: s.extension || (s.type === 'audio' ? 'm4a' : 'mp4'),
+          quality: s.quality || (s.type === 'audio' ? 'Audio' : 'HD'),
+          duration: payload.duration,
+        })),
         provider: 'social-download-all-in-one',
       };
     }

@@ -147,12 +147,19 @@ export function App() {
 
   const handleDownloadTriggered = (item?: MediaItem) => {
     if (!result) return;
+    const targetItem = item || result.media[0];
+    const thumb = targetItem?.thumbnailToken
+      ? `/api/download/${encodeURIComponent(targetItem.thumbnailToken)}?inline=1`
+      : targetItem?.type === 'image' && targetItem?.downloadToken
+      ? `/api/download/${encodeURIComponent(targetItem.downloadToken)}?inline=1`
+      : undefined;
+
     const entry: DownloadHistoryItem = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       url: url.trim(),
       contentType: result.contentType,
       username: result.username,
-      thumbnail: item?.thumbnail || result.media[0]?.thumbnail || result.profile?.profilePicUrl,
+      thumbnail: thumb,
       downloadedAt: new Date().toISOString(),
     };
 

@@ -48,6 +48,17 @@ export function parseInstagramUrl(rawUrl: string): ParsedInstagramUrl {
     throw new AppError('URL is too long.', 400, 'INVALID_URL');
   }
 
+  // Support @username shorthand for Instagram profiles
+  if (/^@[a-zA-Z0-9_.]{1,30}$/.test(trimmed)) {
+    const username = sanitizeIdentifier(trimmed.slice(1));
+    return {
+      originalUrl: rawUrl,
+      normalizedUrl: `https://www.instagram.com/${username}`,
+      contentType: 'profile',
+      username,
+    };
+  }
+
   let parsed: URL;
   try {
     const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;

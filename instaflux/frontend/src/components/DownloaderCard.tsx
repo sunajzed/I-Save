@@ -67,6 +67,21 @@ export function DownloaderCard({
     <div className="w-full max-w-2xl mx-auto">
       <form
         onSubmit={handleSubmit}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={async (e) => {
+          e.preventDefault();
+          const file = e.dataTransfer.files?.[0];
+          if (file && file.type.startsWith('text/')) {
+            const text = await file.text();
+            setBatchMode(true);
+            setBatchText(text);
+            return;
+          }
+          const droppedUrl = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain');
+          if (droppedUrl) {
+            onChangeUrl(cleanMediaUrl(droppedUrl));
+          }
+        }}
         className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-3 sm:p-4 shadow-sm"
       >
         {batchMode ? (

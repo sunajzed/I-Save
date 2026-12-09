@@ -88,16 +88,19 @@ export function ResultsView({
     return `instaflux_${user}_${idx + 1}.${ext}`;
   };
 
+  const getSafeThumbnail = (item?: MediaItem) => {
+    if (!item) return undefined;
+    if (item.thumbnailToken) return getPreviewUrl(item.thumbnailToken);
+    if (item.type === 'image' && item.downloadToken) return getPreviewUrl(item.downloadToken);
+    return undefined;
+  };
+
   const handleDownloadItem = (item: MediaItem, idx: number) => {
     if (!item.downloadToken) return;
     onEnqueueDownload({
       url: getDownloadUrl(item.downloadToken),
       filename: buildFilename(idx, item.format),
-      thumbnail: item.thumbnail
-        ? item.downloadToken
-          ? getPreviewUrl(item.downloadToken)
-          : item.thumbnail
-        : undefined,
+      thumbnail: getSafeThumbnail(item),
       contentType: result.contentType,
     });
     onDownloadTriggered(item);
@@ -363,7 +366,7 @@ export function ResultsView({
                             onEnqueueDownload({
                               url: getDownloadUrl(item.thumbnailToken),
                               filename: buildFilename(idx, 'jpg').replace('.jpg', '_thumb.jpg'),
-                              thumbnail: item.thumbnail,
+                              thumbnail: getPreviewUrl(item.thumbnailToken),
                               contentType: result.contentType,
                             });
                             onDownloadTriggered(item);

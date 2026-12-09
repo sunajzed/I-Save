@@ -51,6 +51,9 @@ function DownloadCard({
         <img
           src={task.thumbnail}
           alt={task.filename}
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).style.display = 'none';
+          }}
           className="w-14 h-14 rounded-xl object-cover bg-neutral-100 dark:bg-neutral-800 shrink-0"
         />
       ) : (

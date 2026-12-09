@@ -158,6 +158,17 @@ export function useDownloadManager() {
           speedBps: 0,
           etaSeconds: 0,
         });
+
+        if (
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'granted' &&
+          document.hidden
+        ) {
+          new Notification('INSTAFLUX Download Complete', {
+            body: task.filename,
+            icon: '/icon.svg',
+          });
+        }
       } catch (err: any) {
         if (err?.name === 'AbortError') {
           updateTask(task.id, { status: 'cancelled', speedBps: 0, etaSeconds: null });

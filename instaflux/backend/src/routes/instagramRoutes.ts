@@ -4,6 +4,8 @@ import { registerDownloads } from '../services/downloadService';
 import { parseInstagramUrl } from '../utils/urlParser';
 
 const router = Router();
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const responseCache = new Map<string, { data: any; expiresAt: number }>();
 
 async function handleFetch(
   req: Request,
@@ -14,8 +16,15 @@ async function handleFetch(
   try {
     const { url } = req.body as { url?: string };
     const parsed = parseInstagramUrl(url || '');
-    const provider = getMediaProvider();
     const targetType = forcedType || parsed.contentType;
+    const cacheKey = `${targetType}:${parsed.normalizedUrl}`;
+    const cached = responseCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      res.json(registerDownloads(cached.data));
+      return;
+    }
+
+    const provider = getMediaProvider();
 
     let result;
     switch (targetType) {
@@ -39,6 +48,7 @@ async function handleFetch(
         break;
     }
 
+    responseCache.set(cacheKey, { data: result, expiresAt: Date.now() + CACHE_TTL_MS });
     const enriched = registerDownloads(result);
     res.json(enriched);
   } catch (err) {
