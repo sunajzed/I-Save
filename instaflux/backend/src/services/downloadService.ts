@@ -58,9 +58,22 @@ export function registerDownloads(result: InstagramFetchResponse): InstagramFetc
       expiresAt,
     });
 
+    let thumbnailToken: string | undefined;
+    if (item.type === 'video' && item.thumbnail) {
+      thumbnailToken = uuidv4();
+      downloadRegistry.set(thumbnailToken, {
+        kind: 'single',
+        url: item.thumbnail,
+        filename: `instaflux_${userPrefix}_${idx + 1}_thumb.jpg`,
+        mimeType: 'image/jpeg',
+        expiresAt,
+      });
+    }
+
     return {
       ...item,
       downloadToken: token,
+      thumbnailToken,
     };
   });
 

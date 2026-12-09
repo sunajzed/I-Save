@@ -13,6 +13,7 @@ export interface MediaItem {
   url: string;
   downloadToken?: string;
   thumbnail?: string;
+  thumbnailToken?: string;
   format: string;
   quality?: string;
   width?: number;

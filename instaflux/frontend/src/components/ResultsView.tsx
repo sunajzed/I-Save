@@ -330,25 +330,53 @@ export function ResultsView({
                   </div>
 
                   {item.downloadToken && (
-                    <button
-                      onClick={() => handleDownloadItem(item, idx)}
-                      disabled={downloadingId !== null}
-                      className="w-full h-10 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors cursor-pointer"
-                    >
-                      {isDownloading ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>
-                            {progress !== null ? `Downloading ${progress}%` : 'Downloading...'}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Download className="w-4 h-4" />
-                          <span>Download {item.format.toUpperCase()}</span>
-                        </>
+                    <div className="flex flex-col gap-2">
+                      <button
+                        onClick={() => handleDownloadItem(item, idx)}
+                        disabled={downloadingId !== null}
+                        className="w-full h-10 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors cursor-pointer"
+                      >
+                        {isDownloading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>
+                              {progress !== null ? `Downloading ${progress}%` : 'Downloading...'}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Download className="w-4 h-4" />
+                            <span>Download {item.format.toUpperCase()}</span>
+                          </>
+                        )}
+                      </button>
+
+                      {item.type === 'video' && item.thumbnailToken && (
+                        <button
+                          onClick={async () => {
+                            if (!item.thumbnailToken) return;
+                            setDownloadingId(`${item.id}-thumb`);
+                            setProgress(0);
+                            try {
+                              await downloadWithProgress(
+                                getDownloadUrl(item.thumbnailToken),
+                                `instaflux_${result.username || 'media'}_${idx + 1}_thumb.jpg`,
+                                setProgress
+                              );
+                              onDownloadTriggered(item);
+                            } finally {
+                              setDownloadingId(null);
+                              setProgress(null);
+                            }
+                          }}
+                          disabled={downloadingId !== null}
+                          className="w-full h-9 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-60 transition-colors cursor-pointer"
+                        >
+                          <ImageIcon className="w-3.5 h-3.5" />
+                          <span>Download Thumbnail (JPG)</span>
+                        </button>
                       )}
-                    </button>
+                    </div>
                   )}
                 </div>
               </div>
