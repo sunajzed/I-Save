@@ -26,7 +26,7 @@ jobs:
           npm test
 
       - name: Build frontend & backend
-        working-directory: instaflux
+        working-directory: Vylo
         run: npm run build
 
   deploy-blue-green:
