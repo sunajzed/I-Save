@@ -155,10 +155,11 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
     contentType: 'reel' | 'post' | 'carousel' | 'story' | 'profile' | 'youtube',
     username?: string
   ): Promise<InstagramFetchResponse> {
-    const response = await this.client.get('/fetch', { params: { url } });
+    const endpoint = contentType === 'youtube' ? '/youtube/download' : '/fetch';
+    const response = await this.client.get(endpoint, { params: { url } });
     const payload = response.data;
     if (!payload?.ok) {
-      const rawMsg = String(payload?.error || payload?.message || '');
+      const rawMsg = String(payload?.error || payload?.detail || payload?.message || '');
       if (/private/i.test(rawMsg)) {
         throw new AppError(
           'This account is private. INSTAFLUX only supports publicly accessible media.',
