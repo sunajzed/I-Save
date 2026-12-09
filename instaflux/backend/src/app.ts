@@ -67,7 +67,7 @@ export function createApp() {
   // Serve built frontend in single-service production mode
   const frontendDist = path.resolve(__dirname, '../../frontend/dist');
   app.use(express.static(frontendDist));
-  app.get(/^(?!\/api).*/, (_req: Request, res: Response, next: NextFunction) => {
+  app.get(/^(?!\/api)(?!.*\.[a-zA-Z0-9]+$).*/, (_req: Request, res: Response, next: NextFunction) => {
     res.sendFile(path.join(frontendDist, 'index.html'), (err) => {
       if (err) next();
     });
