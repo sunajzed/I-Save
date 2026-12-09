@@ -29,13 +29,13 @@ jobs:
         working-directory: instaflux
         run: npm run build
 
-  deploy:
+  deploy-blue-green:
     needs: test-and-build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Trigger Render Blue-Green Deploy
+      - name: Trigger Render Zero-Downtime Deploy
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
@@ -43,5 +43,21 @@ jobs:
             echo "RENDER_DEPLOY_HOOK_URL secret is not set. Skipping deploy trigger."
             exit 0
           fi
-          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
-          echo "Render deploy triggered successfully!"
+          curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Verify Production Health Check
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          sleep 20
+          for i in $(seq 1 12); do
+            if curl -fsS "https://i-save.onrender.com/api/health" | grep -q '"status":"ok"'; then
+              echo "Production health check passed!"
+              exit 0
+            fi
+            echo "Waiting for new instance to become healthy ($i/12)..."
+            sleep 10
+          done
+          echo "Health check failed after timeout."
+          exit 1

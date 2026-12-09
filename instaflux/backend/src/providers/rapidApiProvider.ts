@@ -169,7 +169,15 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
           id: uuidv4(),
           type: isVideo ? 'video' : 'image',
           url: m.download_url || m.url,
-          thumbnail: m.thumbnail_url || m.thumbnail,
+          thumbnail:
+            m.thumbnail_url ||
+            m.thumbnail ||
+            m.cover_url ||
+            m.image_url ||
+            m.preview_url ||
+            m.poster ||
+            payload.thumbnail_url ||
+            payload.thumbnail,
           format: isVideo ? 'mp4' : 'jpg',
           quality: m.width && m.height ? `${m.width}x${m.height}` : isVideo ? 'HD' : 'Original',
           width: m.width,
