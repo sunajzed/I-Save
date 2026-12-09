@@ -277,7 +277,7 @@ export function App() {
 
       <main className="relative flex-1 px-4 sm:px-6 pt-14 sm:pt-20 pb-12 overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 -top-24 -z-10 flex justify-center">
-          <div className="h-72 w-[38rem] rounded-full bg-gradient-to-tr from-violet-300/35 via-fuchsia-200/25 to-indigo-300/35 dark:from-violet-950/40 dark:via-fuchsia-950/25 dark:to-indigo-950/40 blur-3xl" />
+          <div className="h-80 w-[40rem] rounded-full bg-gradient-to-tr from-violet-400/35 via-fuchsia-300/25 to-indigo-400/35 dark:from-violet-900/40 dark:via-fuchsia-900/25 dark:to-indigo-900/40 blur-3xl animate-[float-orb_8s_ease-in-out_infinite]" />
         </div>
 
         {activeTab === 'downloads' ? (
@@ -292,7 +292,7 @@ export function App() {
             onBackToDownloader={() => setActiveTab('downloader')}
           />
         ) : !result ? (
-          <div className="max-w-3xl mx-auto text-center space-y-7">
+          <div className="max-w-3xl mx-auto text-center space-y-7 animate-fade-up">
             <div className="space-y-3">
               <p className="font-handwritten text-2xl sm:text-3xl text-violet-600 dark:text-violet-400 tracking-wide">
                 Save What You Love.
@@ -308,8 +308,18 @@ export function App() {
                 </span>
               </h1>
               <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto pt-1">
-                Download Instagram Reels, Posts, Stories, and more in just a few clicks.
+                Download Instagram Reels, Posts, Stories, and YouTube videos in just a few clicks.
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                {['Reels', 'Posts', 'Carousels', 'Stories', 'YouTube'].map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-3 py-1 rounded-full text-xs font-medium bg-neutral-100/80 dark:bg-neutral-900/80 border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 transition-transform hover:-translate-y-0.5"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
 
             <DownloaderCard
