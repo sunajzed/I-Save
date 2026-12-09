@@ -127,8 +127,8 @@ function DownloadCard({
               style={{ width: `${task.status === 'preparing' ? 15 : percent}%` }}
               className={`h-full rounded-full transition-all duration-200 ${
                 task.status === 'preparing'
-                  ? 'bg-neutral-400 dark:bg-neutral-500 animate-pulse'
-                  : 'bg-neutral-950 dark:bg-white'
+                  ? 'bg-violet-400 dark:bg-violet-500 animate-pulse'
+                  : 'bg-violet-600 dark:bg-violet-500'
               }`}
             />
           </div>

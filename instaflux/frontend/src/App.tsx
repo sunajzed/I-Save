@@ -232,7 +232,7 @@ export function App() {
 
       <main className="relative flex-1 px-4 sm:px-6 pt-14 sm:pt-20 pb-12 overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 -top-24 -z-10 flex justify-center">
-          <div className="h-72 w-[36rem] rounded-full bg-gradient-to-tr from-rose-200/40 via-amber-100/30 to-indigo-200/40 dark:from-rose-950/30 dark:via-amber-950/20 dark:to-indigo-950/30 blur-3xl" />
+          <div className="h-72 w-[38rem] rounded-full bg-gradient-to-tr from-violet-300/35 via-fuchsia-200/25 to-indigo-300/35 dark:from-violet-950/40 dark:via-fuchsia-950/25 dark:to-indigo-950/40 blur-3xl" />
         </div>
 
         {activeTab === 'downloads' ? (
@@ -247,17 +247,17 @@ export function App() {
         ) : !result ? (
           <div className="max-w-3xl mx-auto text-center space-y-7">
             <div className="space-y-3">
-              <p className="font-handwritten text-2xl sm:text-3xl text-rose-600 dark:text-rose-400 tracking-wide">
+              <p className="font-handwritten text-2xl sm:text-3xl text-violet-600 dark:text-violet-400 tracking-wide">
                 Save What You Love.
               </p>
               <h1 className="text-4xl sm:text-6xl font-light tracking-tight text-neutral-950 dark:text-white leading-[1.1] cursor-default">
-                {'Everything You Love.'.split('').map((char, idx) => (
+                {'Everything worth saving.'.split('').map((char, idx) => (
                   <span key={idx} className="bubble-char">
                     {char === ' ' ? '\u00A0' : char}
                   </span>
                 ))}{' '}
-                <span className="font-handwritten text-5xl sm:text-7xl font-bold text-neutral-800 dark:text-neutral-200">
-                  Ready to Save.
+                <span className="font-handwritten text-5xl sm:text-7xl font-bold text-violet-600 dark:text-violet-400">
+                  One place. Every platform.
                 </span>
               </h1>
               <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto pt-1">

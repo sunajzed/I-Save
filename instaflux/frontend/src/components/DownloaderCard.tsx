@@ -107,7 +107,7 @@ export function DownloaderCard({
                 placeholder="Paste Instagram or YouTube URL here..."
                 disabled={loading}
                 aria-label="Media URL"
-                className="w-full h-12 sm:h-13 pl-4 pr-20 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-950 dark:focus:ring-white text-base transition-all"
+                className="w-full h-12 sm:h-13 pl-4 pr-20 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-violet-600 text-base transition-all"
               />
               <div className="absolute right-2 flex items-center gap-1">
                 {url ? (
@@ -139,7 +139,7 @@ export function DownloaderCard({
             <button
               type="submit"
               disabled={loading || !url.trim()}
-              className="h-12 sm:h-13 px-6 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+              className="h-12 sm:h-13 px-6 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm shadow-violet-600/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
             >
               {loading ? (
                 <>

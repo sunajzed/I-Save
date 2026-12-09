@@ -32,12 +32,17 @@ export function Header({
           className="flex items-center gap-2.5 text-left group cursor-pointer"
           aria-label="INSTAFLUX Home"
         >
-          <div className="w-8 h-8 rounded-lg bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 flex items-center justify-center transition-transform group-hover:scale-105">
+          <div className="w-8 h-8 rounded-lg bg-violet-600 text-white flex items-center justify-center shadow-sm shadow-violet-600/30 transition-transform group-hover:scale-105">
             <Download className="w-4 h-4 stroke-[2.5]" />
           </div>
-          <span className="font-bold tracking-tight text-lg text-neutral-950 dark:text-white">
-            INSTAFLUX
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold tracking-tight text-lg text-neutral-950 dark:text-white">
+              INSTAFLUX
+            </span>
+            <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
+              2.0
+            </span>
+          </div>
         </button>
 
         <div className="flex items-center gap-2">
@@ -47,7 +52,7 @@ export function Header({
             }
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
               activeTab === 'downloads'
-                ? 'bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 border-neutral-950 dark:border-white'
+                ? 'bg-violet-600 text-white border-violet-600 shadow-sm shadow-violet-600/25'
                 : 'border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900'
             }`}
           >
