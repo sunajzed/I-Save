@@ -17,6 +17,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import type { InstagramFetchResponse, MediaItem } from '../types/instagram';
 import { getDownloadUrl, getPreviewUrl } from '../services/api';
+import { AiAssistantCard } from './AiAssistantCard';
 
 interface ResultsViewProps {
   result: InstagramFetchResponse;
@@ -414,6 +415,12 @@ export function ResultsView({
           </p>
         </div>
       )}
+
+      <AiAssistantCard
+        caption={result.caption}
+        username={result.username}
+        contentType={result.contentType}
+      />
 
       {/* Fullscreen Lightbox Modal */}
       {lightboxItem && (

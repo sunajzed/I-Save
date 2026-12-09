@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { env, validateEnv } from './config/env';
 import instagramRoutes from './routes/instagramRoutes';
+import aiRoutes from './routes/aiRoutes';
 import { streamDownloadByToken } from './services/downloadService';
 import { AppError } from './types/instagram';
 
@@ -39,6 +40,7 @@ export function createApp() {
   });
 
   app.use('/api/instagram', apiLimiter, instagramRoutes);
+  app.use('/api/ai', apiLimiter, aiRoutes);
 
   app.get('/api/download/:id', async (req: Request, res: Response, next: NextFunction) => {
     try {
