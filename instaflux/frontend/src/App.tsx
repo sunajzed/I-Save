@@ -16,16 +16,11 @@ import type {
 
 const HISTORY_KEY = 'instaflux_history';
 const THEME_KEY = 'instaflux_theme';
-const AUTOFETCH_KEY = 'instaflux_autofetch';
 
 export function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     const saved = localStorage.getItem(THEME_KEY);
     return saved === 'dark';
-  });
-
-  const [autoFetch, setAutoFetch] = useState<boolean>(() => {
-    return localStorage.getItem(AUTOFETCH_KEY) !== 'false';
   });
 
   const [installPrompt, setInstallPrompt] = useState<any>(null);
@@ -207,14 +202,6 @@ export function App() {
     setInstallPrompt(null);
   };
 
-  const handleToggleAutoFetch = () => {
-    setAutoFetch((prev) => {
-      const next = !prev;
-      localStorage.setItem(AUTOFETCH_KEY, String(next));
-      return next;
-    });
-  };
-
   return (
     <div id="home" className="min-h-screen flex flex-col bg-white dark:bg-neutral-950 text-neutral-950 dark:text-neutral-50">
       <Header
@@ -285,8 +272,6 @@ export function App() {
               onBatchFetch={handleBatchFetch}
               loading={loading}
               onPasteError={(msg) => showToast('error', msg)}
-              autoFetch={autoFetch}
-              onToggleAutoFetch={handleToggleAutoFetch}
             />
 
             {/* Bar Loader */}

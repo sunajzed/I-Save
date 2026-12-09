@@ -8,8 +8,6 @@ interface DownloaderCardProps {
   onBatchFetch?: (urls: string[]) => void;
   loading: boolean;
   onPasteError: (msg: string) => void;
-  autoFetch: boolean;
-  onToggleAutoFetch: () => void;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -30,8 +28,6 @@ export function DownloaderCard({
   onBatchFetch,
   loading,
   onPasteError,
-  autoFetch,
-  onToggleAutoFetch,
 }: DownloaderCardProps) {
   const [batchMode, setBatchMode] = useState(false);
   const [batchText, setBatchText] = useState('');
@@ -43,9 +39,6 @@ export function DownloaderCard({
       if (text) {
         const cleaned = cleanMediaUrl(text);
         onChangeUrl(cleaned);
-        if (autoFetch && detectInstagramUrlType(cleaned)) {
-          onFetch(cleaned);
-        }
       }
     } catch {
       onPasteError('Clipboard access denied. Please paste the URL manually.');
@@ -183,15 +176,6 @@ export function DownloaderCard({
               <Layers className="w-3.5 h-3.5" />
               <span>{batchMode ? 'Single URL' : 'Batch'}</span>
             </button>
-            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={autoFetch}
-                onChange={onToggleAutoFetch}
-                className="rounded border-neutral-300 dark:border-neutral-700 accent-neutral-950 dark:accent-white"
-              />
-              <span>Auto-fetch</span>
-            </label>
             <div className="hidden sm:flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>No password required.</span>
