@@ -271,14 +271,30 @@ export function App() {
                   <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                   <span>{error}</span>
                 </div>
-                <button
-                  onClick={() => handleFetch()}
-                  disabled={cooldown > 0}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>{cooldown > 0 ? `Wait ${cooldown}s` : 'Retry'}</span>
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  {(() => {
+                    const storyMatch = url.match(/instagram\.com\/stories\/([a-zA-Z0-9_.]+)/i);
+                    if (!storyMatch) return null;
+                    return (
+                      <a
+                        href={`https://www.instagram.com/${storyMatch[1]}/`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-300 dark:border-red-800 text-red-700 dark:text-red-200 text-xs font-semibold hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors"
+                      >
+                        Visit @{storyMatch[1]}
+                      </a>
+                    );
+                  })()}
+                  <button
+                    onClick={() => handleFetch()}
+                    disabled={cooldown > 0}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50 transition-colors cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>{cooldown > 0 ? `Wait ${cooldown}s` : 'Retry'}</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>

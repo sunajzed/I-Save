@@ -75,9 +75,16 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
           'API_QUOTA_EXCEEDED'
         );
       }
-      if (status === 404 || /not found|deleted/i.test(msg)) {
+      if (status === 404 || /not found|deleted|expired|unavailable/i.test(msg)) {
+        if (/expired|story/i.test(msg)) {
+          throw new AppError(
+            'This story has expired and is no longer available for download.',
+            404,
+            'EXPIRED_STORY'
+          );
+        }
         throw new AppError(
-          'This content could not be found. It may have been deleted or the link is incorrect.',
+          msg || 'This content could not be found. It may have been deleted or the link is incorrect.',
           404,
           'DELETED_CONTENT'
         );
@@ -88,6 +95,9 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
           403,
           'PRIVATE_ACCOUNT'
         );
+      }
+      if (msg) {
+        throw new AppError(msg, status || 400, 'MEDIA_UNAVAILABLE');
       }
     }
 
@@ -158,7 +168,7 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
       }
       if (contentType === 'story' || /expired|24\s*h/i.test(rawMsg)) {
         throw new AppError(
-          'This Story has expired or is from a private account.',
+          'This story has expired and is no longer available for download.',
           404,
           'EXPIRED_STORY'
         );
