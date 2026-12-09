@@ -1,4 +1,4 @@
-name: INSTAFLUX CI/CD
+name: VYLO CI/CD
 
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
           node-version: '22'
 
       - name: Install backend dependencies & run tests
-        working-directory: instaflux/backend
+        working-directory: Vylo/backend
         run: |
           npm ci
           npm test

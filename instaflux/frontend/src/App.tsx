@@ -241,7 +241,7 @@ export function App() {
           />
           <div className="flex items-center gap-1.5">
             <span className="font-bold tracking-tight text-xl text-neutral-950 dark:text-white">
-              INSTAFLUX
+              VYLO
             </span>
             <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
               2.0
@@ -422,7 +422,7 @@ export function App() {
       />
 
       <footer className="border-t border-neutral-200/80 dark:border-neutral-800 py-6 px-4 text-center text-xs text-neutral-500 dark:text-neutral-400">
-        © {new Date().getFullYear()} INSTAFLUX — Save What You Love. Only download publicly accessible media you are authorized to save.
+        © {new Date().getFullYear()} VYLO — Save What You Love. Only download publicly accessible media you are authorized to save.
       </footer>
     </div>
   );

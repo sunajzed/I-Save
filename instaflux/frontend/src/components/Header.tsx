@@ -39,7 +39,7 @@ export function Header({
           />
           <div className="flex items-center gap-1.5">
             <span className="font-bold tracking-tight text-lg text-neutral-950 dark:text-white">
-              INSTAFLUX
+              VYLO
             </span>
             <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
               2.0
