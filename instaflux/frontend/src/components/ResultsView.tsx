@@ -12,20 +12,21 @@ import {
   Maximize2,
   X,
   Share2,
-  Loader2,
   QrCode,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { InstagramFetchResponse, MediaItem } from '../types/instagram';
-import {
-  downloadWithProgress,
-  getDownloadUrl,
-  getPreviewUrl,
-} from '../services/api';
+import { getDownloadUrl, getPreviewUrl } from '../services/api';
 
 interface ResultsViewProps {
   result: InstagramFetchResponse;
   onBack: () => void;
+  onEnqueueDownload: (item: {
+    url: string;
+    filename: string;
+    thumbnail?: string;
+    contentType?: string;
+  }) => void;
   onDownloadTriggered: (item?: MediaItem) => void;
 }
 
@@ -39,6 +40,7 @@ function formatDuration(seconds?: number): string | null {
 export function ResultsView({
   result,
   onBack,
+  onEnqueueDownload,
   onDownloadTriggered,
 }: ResultsViewProps) {
   const isCarousel = result.contentType === 'carousel' || result.media.length > 1;
@@ -53,8 +55,6 @@ export function ResultsView({
     return localStorage.getItem('instaflux_fname') === 'dated' ? 'dated' : 'default';
   });
   const [copiedCaption, setCopiedCaption] = useState(false);
-  const [downloadingId, setDownloadingId] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -88,51 +88,39 @@ export function ResultsView({
     return `instaflux_${user}_${idx + 1}.${ext}`;
   };
 
-  const handleDownloadItem = async (item: MediaItem, idx: number) => {
+  const handleDownloadItem = (item: MediaItem, idx: number) => {
     if (!item.downloadToken) return;
-    const filename = buildFilename(idx, item.format);
-    setDownloadingId(item.id);
-    setProgress(0);
-    try {
-      await downloadWithProgress(
-        getDownloadUrl(item.downloadToken),
-        filename,
-        setProgress
-      );
-      onDownloadTriggered(item);
-    } finally {
-      setDownloadingId(null);
-      setProgress(null);
-    }
+    onEnqueueDownload({
+      url: getDownloadUrl(item.downloadToken),
+      filename: buildFilename(idx, item.format),
+      thumbnail: item.thumbnail
+        ? item.downloadToken
+          ? getPreviewUrl(item.downloadToken)
+          : item.thumbnail
+        : undefined,
+      contentType: result.contentType,
+    });
+    onDownloadTriggered(item);
   };
 
-  const handleDownloadZip = async () => {
+  const handleDownloadZip = () => {
     if (!result.zipDownloadToken) return;
-    const filename = `instaflux_${result.username || 'carousel'}.zip`;
-    setDownloadingId('zip');
-    setProgress(0);
-    try {
-      await downloadWithProgress(
-        getDownloadUrl(result.zipDownloadToken),
-        filename,
-        setProgress
-      );
-      onDownloadTriggered();
-    } finally {
-      setDownloadingId(null);
-      setProgress(null);
-    }
+    onEnqueueDownload({
+      url: getDownloadUrl(result.zipDownloadToken),
+      filename: `instaflux_${result.username || 'carousel'}.zip`,
+      thumbnail: result.media[0]?.thumbnail,
+      contentType: 'carousel',
+    });
+    onDownloadTriggered();
   };
 
-  const handleDownloadSelected = async () => {
+  const handleDownloadSelected = () => {
     if (selectedIds.size === result.media.length && result.zipDownloadToken) {
-      await handleDownloadZip();
+      handleDownloadZip();
       return;
     }
     const selected = result.media.filter((m) => selectedIds.has(m.id));
-    for (let i = 0; i < selected.length; i++) {
-      await handleDownloadItem(selected[i], i);
-    }
+    selected.forEach((m, i) => handleDownloadItem(m, i));
   };
 
   const handleCopyCaption = async () => {
@@ -246,7 +234,6 @@ export function ResultsView({
           {result.media[0]?.downloadToken && (
             <button
               onClick={() => handleDownloadItem(result.media[0], 0)}
-              disabled={downloadingId !== null}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-sm font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors shrink-0 cursor-pointer"
             >
               <User className="w-4 h-4" />
@@ -270,24 +257,15 @@ export function ResultsView({
           <div className="flex items-center gap-2">
             <button
               onClick={handleDownloadSelected}
-              disabled={selectedIds.size === 0 || downloadingId !== null}
+              disabled={selectedIds.size === 0}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-sm font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-40 transition-colors cursor-pointer"
             >
-              {downloadingId === 'zip' ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{progress !== null ? `${progress}%` : 'Zipping...'}</span>
-                </>
-              ) : (
-                <>
-                  <Archive className="w-4 h-4" />
-                  <span>
-                    {selectedIds.size === result.media.length
-                      ? 'Download All (ZIP)'
-                      : `Download Selected (${selectedIds.size})`}
-                  </span>
-                </>
-              )}
+              <Archive className="w-4 h-4" />
+              <span>
+                {selectedIds.size === result.media.length
+                  ? 'Download All (ZIP)'
+                  : `Download Selected (${selectedIds.size})`}
+              </span>
             </button>
           </div>
         </div>
@@ -307,7 +285,6 @@ export function ResultsView({
             const previewSrc = item.downloadToken
               ? getPreviewUrl(item.downloadToken)
               : item.url;
-            const isDownloading = downloadingId === item.id;
 
             return (
               <div
@@ -373,44 +350,25 @@ export function ResultsView({
                     <div className="flex flex-col gap-2">
                       <button
                         onClick={() => handleDownloadItem(item, idx)}
-                        disabled={downloadingId !== null}
-                        className="w-full h-10 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors cursor-pointer"
+                        className="w-full h-10 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
                       >
-                        {isDownloading ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>
-                              {progress !== null ? `Downloading ${progress}%` : 'Downloading...'}
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <Download className="w-4 h-4" />
-                            <span>Download {item.format.toUpperCase()}</span>
-                          </>
-                        )}
+                        <Download className="w-4 h-4" />
+                        <span>Download {item.format.toUpperCase()}</span>
                       </button>
 
                       {item.type === 'video' && item.thumbnailToken && (
                         <button
-                          onClick={async () => {
+                          onClick={() => {
                             if (!item.thumbnailToken) return;
-                            setDownloadingId(`${item.id}-thumb`);
-                            setProgress(0);
-                            try {
-                              await downloadWithProgress(
-                                getDownloadUrl(item.thumbnailToken),
-                                `instaflux_${result.username || 'media'}_${idx + 1}_thumb.jpg`,
-                                setProgress
-                              );
-                              onDownloadTriggered(item);
-                            } finally {
-                              setDownloadingId(null);
-                              setProgress(null);
-                            }
+                            onEnqueueDownload({
+                              url: getDownloadUrl(item.thumbnailToken),
+                              filename: buildFilename(idx, 'jpg').replace('.jpg', '_thumb.jpg'),
+                              thumbnail: item.thumbnail,
+                              contentType: result.contentType,
+                            });
+                            onDownloadTriggered(item);
                           }}
-                          disabled={downloadingId !== null}
-                          className="w-full h-9 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-60 transition-colors cursor-pointer"
+                          className="w-full h-9 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                         >
                           <ImageIcon className="w-3.5 h-3.5" />
                           <span>Download Thumbnail (JPG)</span>

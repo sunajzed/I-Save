@@ -5,6 +5,8 @@ import { DownloaderCard } from './components/DownloaderCard';
 import { ResultsView } from './components/ResultsView';
 import { HistorySection } from './components/HistorySection';
 import { BarLoader } from './components/BarLoader';
+import { DownloadsView } from './components/DownloadsView';
+import { useDownloadManager } from './hooks/useDownloadManager';
 import { fetchInstagramMedia } from './services/api';
 import type {
   DownloadHistoryItem,
@@ -28,6 +30,20 @@ export function App() {
 
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [cooldown, setCooldown] = useState<number>(0);
+  const [activeTab, setActiveTab] = useState<'downloader' | 'downloads'>('downloader');
+
+  const {
+    tasks,
+    enqueueDownload,
+    cancelDownload,
+    retryDownload,
+    removeDownload,
+    clearCompleted,
+  } = useDownloadManager();
+
+  const activeDownloadsCount = tasks.filter(
+    (t) => t.status === 'downloading' || t.status === 'preparing' || t.status === 'queued'
+  ).length;
 
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -148,7 +164,7 @@ export function App() {
     const updated = [entry, ...history].slice(0, 12);
     setHistory(updated);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-    showToast('success', 'Download started.');
+    showToast('success', 'Added to Downloads queue.');
   };
 
   const handleClearHistory = () => {
@@ -208,6 +224,9 @@ export function App() {
           setResult(null);
           setError(null);
         }}
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        activeDownloadsCount={activeDownloadsCount}
         canInstall={Boolean(installPrompt)}
         onInstall={handleInstall}
       />
@@ -229,7 +248,16 @@ export function App() {
           <div className="h-72 w-[36rem] rounded-full bg-gradient-to-tr from-rose-200/40 via-amber-100/30 to-indigo-200/40 dark:from-rose-950/30 dark:via-amber-950/20 dark:to-indigo-950/30 blur-3xl" />
         </div>
 
-        {!result ? (
+        {activeTab === 'downloads' ? (
+          <DownloadsView
+            tasks={tasks}
+            onCancel={cancelDownload}
+            onRetry={retryDownload}
+            onRemove={removeDownload}
+            onClearCompleted={clearCompleted}
+            onBackToDownloader={() => setActiveTab('downloader')}
+          />
+        ) : !result ? (
           <div className="max-w-3xl mx-auto text-center space-y-7">
             <div className="space-y-3">
               <p className="font-handwritten text-2xl sm:text-3xl text-rose-600 dark:text-rose-400 tracking-wide">
@@ -302,6 +330,7 @@ export function App() {
           <ResultsView
             result={result}
             onBack={() => setResult(null)}
+            onEnqueueDownload={enqueueDownload}
             onDownloadTriggered={handleDownloadTriggered}
           />
         )}

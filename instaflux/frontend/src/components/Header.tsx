@@ -1,9 +1,12 @@
-import { Moon, Sun, Download, Smartphone } from 'lucide-react';
+import { Moon, Sun, Download, Smartphone, FolderDown } from 'lucide-react';
 
 interface HeaderProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
   onGoHome: () => void;
+  activeTab: 'downloader' | 'downloads';
+  onChangeTab: (tab: 'downloader' | 'downloads') => void;
+  activeDownloadsCount: number;
   canInstall?: boolean;
   onInstall?: () => void;
 }
@@ -12,14 +15,20 @@ export function Header({
   darkMode,
   onToggleDarkMode,
   onGoHome,
+  activeTab,
+  onChangeTab,
+  activeDownloadsCount,
   canInstall,
   onInstall,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-md">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <button
-          onClick={onGoHome}
+          onClick={() => {
+            onChangeTab('downloader');
+            onGoHome();
+          }}
           className="flex items-center gap-2.5 text-left group cursor-pointer"
           aria-label="INSTAFLUX Home"
         >
@@ -32,13 +41,32 @@ export function Header({
         </button>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={() =>
+              onChangeTab(activeTab === 'downloads' ? 'downloader' : 'downloads')
+            }
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+              activeTab === 'downloads'
+                ? 'bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 border-neutral-950 dark:border-white'
+                : 'border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900'
+            }`}
+          >
+            <FolderDown className="w-3.5 h-3.5" />
+            <span>Downloads</span>
+            {activeDownloadsCount > 0 && (
+              <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-600 text-white">
+                {activeDownloadsCount}
+              </span>
+            )}
+          </button>
+
           {canInstall && onInstall && (
             <button
               onClick={onInstall}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
             >
               <Smartphone className="w-3.5 h-3.5" />
-              <span>Install App</span>
+              <span>Install</span>
             </button>
           )}
 
