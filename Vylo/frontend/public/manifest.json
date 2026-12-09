@@ -1,11 +1,11 @@
 {
   "name": "VYLO — Save What You Love.",
   "short_name": "VYLO",
-  "description": "Download Instagram Reels, Posts, Carousels, Stories, and Profile Pictures.",
+  "description": "Download Instagram Reels, Posts, Carousels, Stories, and YouTube videos.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0a0a0a",
+  "theme_color": "#7c3aed",
   "orientation": "portrait-primary",
   "share_target": {
     "action": "/",
@@ -18,10 +18,16 @@
   },
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }

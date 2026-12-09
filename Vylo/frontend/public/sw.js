@@ -1,5 +1,5 @@
-const CACHE_NAME = 'instaflux-v2';
-const STATIC_ASSETS = ['/manifest.json', '/icon.svg'];
+const CACHE_NAME = 'vylo-v3';
+const STATIC_ASSETS = ['/logo.jpg', '/icon.svg?v=3'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,7 +21,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (url.pathname.startsWith('/api/')) {
+  if (url.pathname.startsWith('/api/') || url.pathname === '/manifest.json') {
     return;
   }
 
