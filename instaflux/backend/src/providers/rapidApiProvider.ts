@@ -96,6 +96,13 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
           'PRIVATE_ACCOUNT'
         );
       }
+      if (/fetch\.failed/i.test(msg)) {
+        throw new AppError(
+          'This content has expired, is private, or is no longer available.',
+          404,
+          'EXPIRED_STORY'
+        );
+      }
       if (msg) {
         throw new AppError(msg, status || 400, 'MEDIA_UNAVAILABLE');
       }
@@ -196,7 +203,19 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
       };
     }
 
-    const response = await this.client.get('/fetch', { params: { url } });
+    let response;
+    try {
+      response = await this.client.get('/fetch', { params: { url } });
+    } catch (err) {
+      if (contentType === 'story') {
+        throw new AppError(
+          'This story has expired and is no longer available for download.',
+          404,
+          'EXPIRED_STORY'
+        );
+      }
+      throw err;
+    }
     const payload = response.data;
     if (!payload?.ok) {
       const rawMsg = String(payload?.error || payload?.detail || payload?.message || '');
