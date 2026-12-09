@@ -20,7 +20,7 @@ export const env: EnvConfig = {
   mediaProviderApiKey: process.env.MEDIA_PROVIDER_API_KEY || '',
   mediaProviderBaseUrl:
     process.env.MEDIA_PROVIDER_BASE_URL || 'https://instagram-scraper-api2.p.rapidapi.com',
-  requestTimeoutMs: parseInt(process.env.REQUEST_TIMEOUT_MS || '15000', 10),
+  requestTimeoutMs: parseInt(process.env.REQUEST_TIMEOUT_MS || '30000', 10),
 };
 
 export function validateEnv(): { valid: boolean; missing: string[] } {
