@@ -1,0 +1,30 @@
+name: INSTAFLUX CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install backend dependencies & run tests
+        working-directory: instaflux/backend
+        run: |
+          npm ci
+          npm test
+
+      - name: Build frontend & backend
+        working-directory: instaflux
+        run: npm run build
