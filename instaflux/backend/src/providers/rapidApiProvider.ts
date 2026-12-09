@@ -155,8 +155,15 @@ export class RapidApiInstagramProvider implements InstagramMediaProvider {
     contentType: 'reel' | 'post' | 'carousel' | 'story' | 'profile' | 'youtube',
     username?: string
   ): Promise<InstagramFetchResponse> {
-    const endpoint = contentType === 'youtube' ? '/youtube/download' : '/fetch';
-    const response = await this.client.get(endpoint, { params: { url } });
+    if (contentType === 'youtube') {
+      throw new AppError(
+        'YouTube downloads are not supported by the current media provider. Please use an Instagram Reel, Post, Carousel, or Story URL.',
+        400,
+        'UNSUPPORTED_CONTENT_TYPE'
+      );
+    }
+
+    const response = await this.client.get('/fetch', { params: { url } });
     const payload = response.data;
     if (!payload?.ok) {
       const rawMsg = String(payload?.error || payload?.detail || payload?.message || '');
